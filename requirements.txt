@@ -3,3 +3,8 @@ streamlit
 python-dotenv
 pytest
 pypdf
+requests
+numpy
+faiss-cpu
+streamlit
+pytest
