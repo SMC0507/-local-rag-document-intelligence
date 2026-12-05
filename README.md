@@ -1,3 +1,11 @@
+## Screenshots
+
+### Main Application – RAG Question Answering
+![RAG Demo](screenshots/rag-demo.png)
+
+### PDF Upload and Document Management
+![Document Upload](screenshots/document-upload.png)
+
 # Local RAG Document Intelligence
 
 A privacy-conscious, locally hosted Retrieval-Augmented Generation (RAG) application that allows users to upload PDF documents, ask questions, and receive context-grounded answers with source and page references.
@@ -234,15 +242,8 @@ No external LLM API key is required.
 
 **Shaurya Chowdhary**
 
-GitHub: https://github.com/SCM0507
+GitHub: https://github.com/SMC0507
 
 ---
 
 *Developed as a hands-on AI/GenAI engineering portfolio project.*
-## Screenshots
-
-### Main Application – RAG Question Answering
-![RAG Demo](screenshots/rag-demo.png)
-
-### PDF Upload and Document Management
-![Document Upload](screenshots/document-upload.png)
