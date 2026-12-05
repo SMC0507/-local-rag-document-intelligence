@@ -15,9 +15,27 @@ OLLAMA_URL = "http://localhost:11434/api/embeddings"
 MODEL_NAME = "nomic-embed-text"
 
 # Where the vector database will be stored
-STORAGE_DIR = Path("storage")
+STORAGE_DIR = Path(__file__).resolve().parent.parent / "storage"
 INDEX_PATH = STORAGE_DIR / "faiss.index"
 METADATA_PATH = STORAGE_DIR / "chunks.json"
+
+
+def vector_store_exists():
+    """Check whether both FAISS files exist."""
+
+    return INDEX_PATH.exists() and METADATA_PATH.exists()
+
+
+def delete_vector_store():
+    """Delete the saved FAISS index and its metadata."""
+
+    if INDEX_PATH.exists():
+        INDEX_PATH.unlink()
+
+    if METADATA_PATH.exists():
+        METADATA_PATH.unlink()
+
+    print("Vector database deleted successfully.")
 
 
 def create_embedding(text):
@@ -87,13 +105,33 @@ def build_vector_store(chunks):
 def search_vector_store(question, top_k=3):
     """Find the most relevant chunks for a question."""
 
-    if not INDEX_PATH.exists() or not METADATA_PATH.exists():
-        raise FileNotFoundError("Vector database not found. Build it first.")
+    if not vector_store_exists():
+        raise FileNotFoundError(
+            "Vector database not found. Please process a PDF first."
+        )
 
+    if not question or not question.strip():
+        raise ValueError("Search question cannot be empty.")
+
+    if top_k <= 0:
+        raise ValueError("top_k must be greater than zero.")
+
+    # Load FAISS index
     index = faiss.read_index(str(INDEX_PATH))
 
+    # Load chunk metadata
     with open(METADATA_PATH, "r", encoding="utf-8") as file:
         chunks = json.load(file)
+
+    # Validate index and metadata
+    if index.ntotal != len(chunks):
+        raise ValueError(
+            "FAISS index and metadata are inconsistent. "
+            "Please rebuild the document index."
+        )
+
+    if index.ntotal == 0:
+        return []
 
     # Create an embedding for the user's question
     response = requests.post(
@@ -112,6 +150,7 @@ def search_vector_store(question, top_k=3):
         dtype="float32"
     )
 
+    # Normalize query vector
     faiss.normalize_L2(query_vector)
 
     # Search for the closest vectors
@@ -128,6 +167,8 @@ def search_vector_store(question, top_k=3):
             continue
 
         result = chunks[int(idx)].copy()
+
+        # Store similarity score
         result["similarity_score"] = float(score)
 
         results.append(result)
@@ -167,5 +208,8 @@ if __name__ == "__main__":
         print("\n----------------------------")
         print("Source:", result["source"])
         print("Page:", result["page"])
-        print("Similarity:", round(result["similarity_score"], 4))
+        print(
+            "Similarity:",
+            round(result["similarity_score"], 4)
+        )
         print(result["text"][:500])
