@@ -118,8 +118,6 @@ local-rag-document-intelligence/
 │
 ├── sample_documents/
 ├── screenshots/
-├── storage/
-├── uploads/
 │
 ├── app.py
 ├── evaluate_retrieval.py
