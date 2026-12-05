@@ -239,3 +239,10 @@ GitHub: https://github.com/SCM0507
 ---
 
 *Developed as a hands-on AI/GenAI engineering portfolio project.*
+## Screenshots
+
+### Main Application – RAG Question Answering
+![RAG Demo](screenshots/rag-demo.png)
+
+### PDF Upload and Document Management
+![Document Upload](screenshots/document-upload.png)
